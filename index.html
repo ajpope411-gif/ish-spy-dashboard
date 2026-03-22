@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISH — Spy Dashboard — Casa del Mar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #0d1b2a;
+    --blue: #1a3c5e;
+    --accent: #2e75b6;
+    --gold: #c9a84c;
+    --light: #e8f0f7;
+    --white: #f5f9ff;
+    --green: #2d6a4f;
+    --green-light: #74c69d;
+    --red: #c9184a;
+    --red-light: #ff6b8a;
+    --orange: #e76f51;
+    --purple: #6b3fa0;
+  }
+
+  body {
+    background: var(--navy);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* TOP NAV */
+  .topnav {
+    background: rgba(13, 27, 42, 0.95);
+    border-bottom: 1px solid rgba(46, 117, 182, 0.2);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-ish {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -1px;
+  }
+
+  .nav-sep { color: rgba(255,255,255,0.15); font-size: 18px; }
+
+  .nav-restaurant {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-badge {
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(45, 106, 79, 0.3);
+    color: var(--green-light);
+    border: 1px solid var(--green);
+    letter-spacing: 1px;
+  }
+
+  .nav-date {
+    font-size: 10px;
+    color: #7a9bbf;
+  }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(90deg, rgba(201, 168, 76, 0.15), rgba(46, 117, 182, 0.1));
+    border-bottom: 1px solid rgba(201, 168, 76, 0.3);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    animation: slideIn 0.5s ease;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: blink 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .alert-text { color: var(--gold); }
+  .alert-text strong { color: var(--white); }
+  .alert-time { color: #7a9bbf; margin-left: auto; font-size: 10px; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+
+  /* SCORE HERO */
+  .score-hero {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+    background: rgba(26, 60, 94, 0.25);
+    border: 1px solid rgba(46, 117, 182, 0.2);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--accent), var(--gold));
+  }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green-light) 0% 78%, rgba(255,255,255,0.1) 78% 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 0 40px rgba(116, 198, 157, 0.2);
+  }
+
+  .score-inner {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--green-light);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 8px;
+    color: #7a9bbf;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .score-info {}
+
+  .score-restaurant {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .score-location {
+    font-size: 11px;
+    color: #7a9bbf;
+    margin-bottom: 12px;
+  }
+
+  .score-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .score-stat {}
+  .score-stat-val {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .score-stat-label {
+    font-size: 9px;
+    color: #7a9bbf;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .score-right {
+    text-align: right;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    background: rgba(201, 168, 76, 0.15);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .rank-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .rank-label {
+    font-size: 9px;
+    color: #7a9bbf;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .rank-change {
+    font-size: 10px;
+    color: var(--green-light);
+  }
+
+  /* GRID */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .full-row {
+    grid-column: 1 / -1;
+  }
+
+  /* CARDS */
+  .card {
+    background: rgba(26, 60, 94, 0.2);
+    border: 1px solid rgba(46, 117, 182, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .card.green::before { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+  .card.blue::before { background: linear-gradient(90deg, var(--accent), #4a90d9); }
+  .card.gold::before { background: linear-gradient(90deg, var(--gold), #e8c97a); }
+  .card.red::before { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+  .card.purple::before { background: linear-gradient(90deg, var(--purple), #c77dff); }
+
+  .card-title {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* SCORE GRAPH */
+  .graph-container {
+    position: relative;
+    height: 180px;
+    margin-top: 8px;
+  }
+
+  .graph-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .graph-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 8px;
+    color: #7a9bbf;
+  }
+
+  /* ANNOTATION TOOLTIPS */
+  .annotation {
+    position: absolute;
+    background: rgba(13, 27, 42, 0.95);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 8px;
+    color: var(--gold);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* COMPETITOR TABLE */
+  .competitor-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 10px;
+  }
+
+  .competitor-row:last-child { border-bottom: none; }
+  .competitor-row.is-client { background: rgba(45,106,79,0.1); border-radius: 6px; padding: 10px 8px; margin: 4px -8px; }
+
+  .comp-name { color: var(--white); font-weight: 600; }
+  .comp-name.you { color: var(--green-light); }
+  .comp-score { text-align: center; }
+  .comp-rating { text-align: center; color: var(--gold); }
+  .comp-trend { text-align: right; }
+  .trend-up { color: var(--green-light); }
+  .trend-down { color: var(--red-light); }
+  .trend-flat { color: #7a9bbf; }
+
+  .rank-pill {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rank-1 { background: var(--gold); color: var(--navy); }
+  .rank-2 { background: var(--green-light); color: var(--navy); }
+  .rank-3 { background: #7a9bbf; color: var(--navy); }
+  .rank-4 { background: rgba(255,255,255,0.1); color: #7a9bbf; }
+  .rank-5 { background: rgba(255,255,255,0.1); color: #7a9bbf; }
+
+  /* SCORE BREAKDOWN */
+  .breakdown-item {
+    margin-bottom: 12px;
+  }
+
+  .breakdown-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+
+  .breakdown-name { color: var(--light); }
+  .breakdown-score { color: var(--gold); font-weight: 600; }
+
+  .breakdown-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .breakdown-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* QUICK WINS */
+  .quickwin-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    align-items: flex-start;
+  }
+
+  .quickwin-item:last-child { border-bottom: none; }
+
+  .qw-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .qw-high { background: rgba(201, 168, 76, 0.2); border: 1px solid rgba(201,168,76,0.4); }
+  .qw-med { background: rgba(46, 117, 182, 0.2); border: 1px solid rgba(46,117,182,0.4); }
+  .qw-done { background: rgba(45, 106, 79, 0.2); border: 1px solid rgba(45,106,79,0.4); }
+
+  .qw-content { flex: 1; }
+  .qw-issue { font-size: 10px; color: var(--white); font-weight: 600; margin-bottom: 3px; }
+  .qw-fix { font-size: 9px; color: #7a9bbf; line-height: 1.4; }
+
+  .qw-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .watch-btn {
+    font-size: 8px;
+    padding: 3px 8px;
+    background: rgba(46, 117, 182, 0.2);
+    border: 1px solid rgba(46,117,182,0.4);
+    border-radius: 4px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .watch-btn:hover {
+    background: rgba(46, 117, 182, 0.4);
+    color: var(--white);
+  }
+
+  .done-tag {
+    font-size: 8px;
+    color: var(--green-light);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* NOTIFICATIONS */
+  .notif-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    align-items: flex-start;
+  }
+
+  .notif-item:last-child { border-bottom: none; }
+
+  .notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .notif-gold { background: var(--gold); }
+  .notif-green { background: var(--green-light); }
+  .notif-red { background: var(--red-light); }
+  .notif-blue { background: var(--accent); }
+
+  .notif-text { font-size: 10px; color: var(--light); line-height: 1.4; flex: 1; }
+  .notif-text strong { color: var(--white); }
+  .notif-time { font-size: 9px; color: #7a9bbf; white-space: nowrap; }
+
+  /* REVENUE RECOVERY */
+  .recovery-big {
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .recovery-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--green-light);
+    line-height: 1;
+  }
+
+  .recovery-label {
+    font-size: 10px;
+    color: #7a9bbf;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+
+  .recovery-sub {
+    font-size: 11px;
+    color: var(--light);
+    margin-top: 8px;
+  }
+
+  .recovery-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 16px 0;
+  }
+
+  .recovery-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    padding: 5px 0;
+  }
+
+  .recovery-item { color: #7a9bbf; }
+  .recovery-val { color: var(--green-light); font-weight: 600; }
+  .recovery-val.original { color: var(--red-light); }
+
+  /* INTEL FEED */
+  .intel-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .intel-item:last-child { border-bottom: none; }
+
+  .intel-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: rgba(26,60,94,0.5);
+  }
+
+  .intel-content { flex: 1; }
+  .intel-title { font-size: 10px; color: var(--white); font-weight: 600; margin-bottom: 3px; }
+  .intel-desc { font-size: 9px; color: #7a9bbf; line-height: 1.4; }
+  .intel-time { font-size: 9px; color: #7a9bbf; white-space: nowrap; margin-top: 2px; }
+
+  /* ADS ALERT */
+  .ads-alert {
+    background: rgba(107, 63, 160, 0.15);
+    border: 1px solid rgba(107, 63, 160, 0.4);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .ads-alert-icon { font-size: 18px; flex-shrink: 0; }
+  .ads-alert-content {}
+  .ads-alert-title { font-size: 10px; font-weight: 600; color: #c77dff; margin-bottom: 4px; }
+  .ads-alert-desc { font-size: 9px; color: #7a9bbf; line-height: 1.4; }
+
+  /* MINI STATS ROW */
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .mini-stat {
+    background: rgba(26, 60, 94, 0.2);
+    border: 1px solid rgba(46, 117, 182, 0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .mini-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .mini-stat-label {
+    font-size: 9px;
+    color: #7a9bbf;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .mini-stat-change {
+    font-size: 9px;
+    margin-top: 4px;
+  }
+
+  .change-up { color: var(--green-light); }
+  .change-down { color: var(--red-light); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .score-hero { grid-template-columns: auto 1fr; }
+    .score-right { display: none; }
+    .mini-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .score-hero { grid-template-columns: 1fr; text-align: center; }
+    .score-circle { margin: 0 auto; }
+    .score-stats { justify-content: center; }
+  }
+
+  /* BOTTOM NAV (mobile app feel) */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(13, 27, 42, 0.97);
+    border-top: 1px solid rgba(46, 117, 182, 0.2);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 16px;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    padding: 0 12px;
+  }
+
+  .bottom-nav-item.active { opacity: 1; }
+  .bottom-nav-item:hover { opacity: 0.8; }
+
+  .bottom-nav-icon { font-size: 18px; }
+  .bottom-nav-label { font-size: 8px; color: #7a9bbf; letter-spacing: 0.5px; text-transform: uppercase; }
+  .bottom-nav-item.active .bottom-nav-label { color: var(--gold); }
+
+  /* SPACER FOR BOTTOM NAV */
+  .bottom-spacer { height: 70px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="nav-brand">
+    <div class="nav-ish">ISH</div>
+    <div class="nav-sep">|</div>
+    <div class="nav-restaurant">Casa del Mar</div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge">● LIVE</div>
+    <div class="nav-date">March 2026 · Week 52</div>
+  </div>
+</div>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner">
+  <div class="alert-dot"></div>
+  <div class="alert-text">🔥 <strong>New Intel:</strong> La Terraza just launched a Facebook ad targeting "romantic dinner San Antonio" — your top intent vacuum. View in Intel Feed.</div>
+  <div class="alert-time">2 hours ago</div>
+</div>
+
+<div class="main">
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="score-circle">
+      <div class="score-inner">
+        <div class="score-number">78</div>
+        <div class="score-label">ISH Score</div>
+      </div>
+    </div>
+
+    <div class="score-info">
+      <div class="score-restaurant">Casa del Mar</div>
+      <div class="score-location">📍 Passeig Marítim, Sant Antoni de Portmany, Ibiza</div>
+      <div class="score-stats">
+        <div class="score-stat">
+          <div class="score-stat-val">4.6 ★</div>
+          <div class="score-stat-label">Google Rating</div>
+        </div>
+        <div class="score-stat">
+          <div class="score-stat-val">847</div>
+          <div class="score-stat-label">Reviews</div>
+        </div>
+        <div class="score-stat">
+          <div class="score-stat-val">+28pts</div>
+          <div class="score-stat-label">12 Month Gain</div>
+        </div>
+        <div class="score-stat">
+          <div class="score-stat-val">€31,200</div>
+          <div class="score-stat-label">Revenue Recovered</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="score-right">
+      <div class="rank-badge">
+        <div class="rank-num">#2</div>
+        <div class="rank-label">In Your Area</div>
+      </div>
+      <div class="rank-change">↑ Up from #5 one year ago</div>
+    </div>
+  </div>
+
+  <!-- MINI STATS -->
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <div class="mini-stat-val">+28</div>
+      <div class="mini-stat-label">Score Points Gained</div>
+      <div class="mini-stat-change change-up">↑ 50 → 78</div>
+    </div>
+    <div class="mini-stat">
+      <div class="mini-stat-val">9</div>
+      <div class="mini-stat-label">Issues Fixed</div>
+      <div class="mini-stat-change change-up">↑ 3 remaining</div>
+    </div>
+    <div class="mini-stat">
+      <div class="mini-stat-val">#2</div>
+      <div class="mini-stat-label">Local Ranking</div>
+      <div class="mini-stat-change change-up">↑ Was #5</div>
+    </div>
+    <div class="mini-stat">
+      <div class="mini-stat-val">52</div>
+      <div class="mini-stat-label">Weeks of Data</div>
+      <div class="mini-stat-change change-up">↑ Moat building</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dashboard-grid">
+
+    <!-- SCORE GRAPH -->
+    <div class="card blue">
+      <div class="card-title">📈 ISH Score — 12 Month Journey</div>
+      <div class="graph-container">
+        <svg class="graph-svg" viewBox="0 0 600 160" preserveAspectRatio="none">
+          <!-- Grid lines -->
+          <line x1="0" y1="40" x2="600" y2="40" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="80" x2="600" y2="80" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+          <!-- Score labels -->
+          <text x="4" y="44" fill="rgba(122,155,191,0.6)" font-size="10" font-family="monospace">80</text>
+          <text x="4" y="84" fill="rgba(122,155,191,0.6)" font-size="10" font-family="monospace">60</text>
+          <text x="4" y="124" fill="rgba(122,155,191,0.6)" font-size="10" font-family="monospace">40</text>
+
+          <!-- Area fill -->
+          <defs>
+            <linearGradient id="graphGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(116,198,157,0.3)"/>
+              <stop offset="100%" stop-color="rgba(116,198,157,0)"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Score path: starts at 50, climbs to 78 with plateaus and jumps -->
+          <!-- Points: Mar(50) Apr(52) May(53) Jun(60) Jul(63) Aug(67) Sep(68) Oct(72) Nov(74) Dec(75) Jan(77) Feb(78) Mar(78) -->
+          <!-- Y = 160 - (score/100)*160 -->
+          <path d="M 30,80 L 76,76 L 122,73 L 168,56 L 214,52 L 260,43 L 306,41 L 352,32 L 398,29 L 444,28 L 490,24 L 536,22 L 582,22 L 582,160 L 30,160 Z"
+                fill="url(#graphGrad)"/>
+
+          <!-- Score line -->
+          <path d="M 30,80 L 76,76 L 122,73 L 168,56 L 214,52 L 260,43 L 306,41 L 352,32 L 398,29 L 444,28 L 490,24 L 536,22 L 582,22"
+                fill="none" stroke="#74c69d" stroke-width="2.5" stroke-linejoin="round"/>
+
+          <!-- Action dots -->
+          <!-- Jun jump: schema installed -->
+          <circle cx="168" cy="56" r="5" fill="#c9a84c" stroke="#0d1b2a" stroke-width="2"/>
+          <!-- Aug jump: GBP overhaul -->
+          <circle cx="260" cy="43" r="5" fill="#c9a84c" stroke="#0d1b2a" stroke-width="2"/>
+          <!-- Oct jump: booking widget -->
+          <circle cx="352" cy="32" r="5" fill="#c9a84c" stroke="#0d1b2a" stroke-width="2"/>
+          <!-- Dec: review response campaign -->
+          <circle cx="444" cy="28" r="5" fill="#2e75b6" stroke="#0d1b2a" stroke-width="2"/>
+          <!-- Feb: competitor drop -->
+          <circle cx="536" cy="22" r="5" fill="#ff6b8a" stroke="#0d1b2a" stroke-width="2"/>
+
+          <!-- Annotation lines -->
+          <line x1="168" y1="56" x2="168" y2="18" stroke="rgba(201,168,76,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+          <line x1="260" y1="43" x2="260" y2="8" stroke="rgba(201,168,76,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+          <line x1="352" y1="32" x2="352" y2="5" stroke="rgba(201,168,76,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+
+          <!-- Annotation labels -->
+          <rect x="100" y="4" width="140" height="16" rx="3" fill="rgba(13,27,42,0.9)" stroke="rgba(201,168,76,0.5)" stroke-width="1"/>
+          <text x="170" y="15" fill="#c9a84c" font-size="9" font-family="monospace" text-anchor="middle">Schema installed +7pts</text>
+
+          <rect x="175" y="0" width="130" height="12" rx="3" fill="rgba(13,27,42,0.9)" stroke="rgba(201,168,76,0.5)" stroke-width="1"/>
+          <text x="260" y="9" fill="#c9a84c" font-size="8" font-family="monospace" text-anchor="middle">GBP overhaul +4pts</text>
+
+          <rect x="278" y="0" width="148" height="12" rx="3" fill="rgba(13,27,42,0.9)" stroke="rgba(201,168,76,0.5)" stroke-width="1"/>
+          <text x="352" y="9" fill="#c9a84c" font-size="8" font-family="monospace" text-anchor="middle">Booking widget added +4pts</text>
+
+          <!-- Current dot -->
+          <circle cx="582" cy="22" r="6" fill="#74c69d" stroke="#0d1b2a" stroke-width="2"/>
+          <circle cx="582" cy="22" r="10" fill="none" stroke="rgba(116,198,157,0.3)" stroke-width="2"/>
+        </svg>
+
+        <div class="graph-labels">
+          <span>Mar '25</span>
+          <span>May</span>
+          <span>Jul</span>
+          <span>Sep</span>
+          <span>Nov</span>
+          <span>Jan '26</span>
+          <span>Mar '26</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; margin-top:8px; font-size:9px;">
+        <span style="color:#c9a84c;">● ISH Action</span>
+        <span style="color:#2e75b6;">● Your Action</span>
+        <span style="color:#ff6b8a;">● Competitor Move</span>
+      </div>
+    </div>
+
+    <!-- SCORE BREAKDOWN -->
+    <div class="card gold">
+      <div class="card-title">🎯 Score Breakdown</div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">NAP Consistency</span>
+          <span class="breakdown-score">9/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:90%; background: linear-gradient(90deg, #74c69d, #52b788);"></div>
+        </div>
+      </div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">Google Business Profile</span>
+          <span class="breakdown-score">8/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:80%; background: linear-gradient(90deg, #74c69d, #52b788);"></div>
+        </div>
+      </div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">Technical Foundation</span>
+          <span class="breakdown-score">7/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:70%; background: linear-gradient(90deg, #c9a84c, #e8c97a);"></div>
+        </div>
+      </div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">Review Health</span>
+          <span class="breakdown-score">9/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:90%; background: linear-gradient(90deg, #74c69d, #52b788);"></div>
+        </div>
+      </div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">AI Citation Signals</span>
+          <span class="breakdown-score">6/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:60%; background: linear-gradient(90deg, #e76f51, #f4a261);"></div>
+        </div>
+      </div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-header">
+          <span class="breakdown-name">Competitive Position</span>
+          <span class="breakdown-score">7/10</span>
+        </div>
+        <div class="breakdown-bar">
+          <div class="breakdown-fill" style="width:70%; background: linear-gradient(90deg, #c9a84c, #e8c97a);"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06); font-size:9px; color:#7a9bbf;">
+        🔴 AI Citation Signals — biggest remaining opportunity. Menu schema still missing.
+      </div>
+    </div>
+
+    <!-- COMPETITOR TABLE -->
+    <div class="card green full-row">
+      <div class="card-title">🔭 Competitive Landscape — San Antonio Waterfront</div>
+
+      <div class="competitor-row" style="font-size:8px; color:#7a9bbf; padding-bottom:6px;">
+        <span>RESTAURANT</span>
+        <span style="text-align:center">ISH SCORE</span>
+        <span style="text-align:center">RATING</span>
+        <span style="text-align:right">TREND</span>
+      </div>
+
+      <div class="competitor-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="rank-pill rank-1">1</div>
+          <div class="comp-name">El Faro Restaurant</div>
+        </div>
+        <div class="comp-score" style="color:#c9a84c; font-weight:600;">84</div>
+        <div class="comp-rating">4.7 ★</div>
+        <div class="comp-trend trend-up">↑ +3</div>
+      </div>
+
+      <div class="competitor-row is-client">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="rank-pill rank-2">2</div>
+          <div class="comp-name you">Casa del Mar ← YOU</div>
+        </div>
+        <div class="comp-score" style="color:#74c69d; font-weight:700;">78</div>
+        <div class="comp-rating" style="color:#74c69d;">4.6 ★</div>
+        <div class="comp-trend trend-up" style="font-weight:700;">↑ +28</div>
+      </div>
+
+      <div class="competitor-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="rank-pill rank-3">3</div>
+          <div class="comp-name">La Terraza</div>
+        </div>
+        <div class="comp-score" style="color:#adb5bd;">74</div>
+        <div class="comp-rating">4.5 ★</div>
+        <div class="comp-trend trend-up">↑ +5 ⚠️</div>
+      </div>
+
+      <div class="competitor-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="rank-pill rank-4">4</div>
+          <div class="comp-name">Bahía Beach Club</div>
+        </div>
+        <div class="comp-score" style="color:#adb5bd;">68</div>
+        <div class="comp-rating">4.3 ★</div>
+        <div class="comp-trend trend-down">↓ -2</div>
+      </div>
+
+      <div class="competitor-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="rank-pill rank-5">5</div>
+          <div class="comp-name">Sunset Tapas Bar</div>
+        </div>
+        <div class="comp-score" style="color:#adb5bd;">61</div>
+        <div class="comp-rating">4.2 ★</div>
+        <div class="comp-trend trend-flat">→ 0</div>
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06); font-size:9px; color:#7a9bbf;">
+        ⚠️ <strong style="color:#ff6b8a;">La Terraza is moving fast.</strong> Up 5 points this quarter. Now running Facebook ads. Closing the gap. Watch closely.
+      </div>
+    </div>
+
+    <!-- QUICK WINS -->
+    <div class="card gold">
+      <div class="card-title">⚡ Quick Wins — 3 Remaining</div>
+
+      <div class="quickwin-item">
+        <div class="qw-icon qw-high">🍽️</div>
+        <div class="qw-content">
+          <div class="qw-issue">Menu Schema Missing</div>
+          <div class="qw-fix">Add Restaurant + Menu schema to website header. AI systems can't read your menu items. Estimated +6 ISH points.</div>
+          <div class="qw-action">
+            <div class="watch-btn">▶ Watch 3min fix</div>
+            <div style="font-size:8px; color:#7a9bbf;">Est. 1 hour</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quickwin-item">
+        <div class="qw-icon qw-high">📝</div>
+        <div class="qw-content">
+          <div class="qw-issue">GBP Posts Slipping</div>
+          <div class="qw-fix">Only 1 post in last 30 days. Competitors averaging 6. Post Sunday lunch menu and sunset photos this week.</div>
+          <div class="qw-action">
+            <div class="watch-btn">▶ Watch 2min fix</div>
+            <div style="font-size:8px; color:#7a9bbf;">Est. 20 mins</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quickwin-item">
+        <div class="qw-icon qw-done">✅</div>
+        <div class="qw-content">
+          <div class="qw-issue" style="text-decoration:line-through; opacity:0.5;">Booking Link on GBP</div>
+          <div class="qw-fix" style="opacity:0.5;">TheFork booking link added to Google Business Profile.</div>
+          <div class="qw-action">
+            <div class="done-tag">✓ Fixed — Week 24 · +4pts</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- REVENUE RECOVERY -->
+    <div class="card green">
+      <div class="card-title">💶 Revenue Recovery</div>
+
+      <div class="recovery-big">
+        <div class="recovery-amount">€31,200</div>
+        <div class="recovery-label">Estimated annual revenue recovered</div>
+        <div class="recovery-sub">Since joining ISH — March 2025</div>
+      </div>
+
+      <div class="recovery-divider"></div>
+
+      <div class="recovery-row">
+        <div class="recovery-item">Original annual loss estimate</div>
+        <div class="recovery-val original">€47,800</div>
+      </div>
+      <div class="recovery-row">
+        <div class="recovery-item">Current remaining loss estimate</div>
+        <div class="recovery-val" style="color:#e76f51;">€16,600</div>
+      </div>
+      <div class="recovery-row">
+        <div class="recovery-item">Recovery progress</div>
+        <div class="recovery-val">65%</div>
+      </div>
+      <div class="recovery-row">
+        <div class="recovery-item">ISH investment this year</div>
+        <div class="recovery-val" style="color:#7a9bbf;">€1,620</div>
+      </div>
+      <div class="recovery-row">
+        <div class="recovery-item">Return on investment</div>
+        <div class="recovery-val">19x</div>
+      </div>
+
+      <div style="margin-top:14px; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+        <div style="width:65%; height:100%; background:linear-gradient(90deg, var(--green), var(--green-light)); border-radius:3px;"></div>
+      </div>
+      <div style="font-size:8px; color:#7a9bbf; text-align:right; margin-top:4px;">65% recovered</div>
+    </div>
+
+    <!-- INTEL FEED -->
+    <div class="card purple">
+      <div class="card-title">🕵️ Live Intel Feed</div>
+
+      <div class="ads-alert">
+        <div class="ads-alert-icon">📣</div>
+        <div class="ads-alert-content">
+          <div class="ads-alert-title">Competitor Ad Detected — La Terraza</div>
+          <div class="ads-alert-desc">Running Facebook ad targeting "romantic dinner San Antonio Ibiza" — your top unclaimed intent vacuum. Ad copy: "The most romantic terrace in Ibiza. Book your table." Running since 2 days ago.</div>
+        </div>
+      </div>
+
+      <div class="intel-item">
+        <div class="intel-icon">⭐</div>
+        <div class="intel-content">
+          <div class="intel-title">Your review velocity is outpacing El Faro</div>
+          <div class="intel-desc">You received 34 reviews this month vs El Faro's 28. Consistent lead for 3 months.</div>
+        </div>
+        <div class="intel-time">Today</div>
+      </div>
+
+      <div class="intel-item">
+        <div class="intel-icon">📈</div>
+        <div class="intel-content">
+          <div class="intel-title">Search trend rising: "seafood sunset San Antonio"</div>
+          <div class="intel-desc">+67% search growth this month. No competitor is optimised for this term. Opportunity window open.</div>
+        </div>
+        <div class="intel-time">2 days ago</div>
+      </div>
+
+      <div class="intel-item">
+        <div class="intel-icon">📉</div>
+        <div class="intel-content">
+          <div class="intel-title">Bahía Beach Club dropped 2 ISH points</div>
+          <div class="intel-desc">GBP photos haven't been updated since November. Review response rate down to 12%.</div>
+        </div>
+        <div class="intel-time">1 week ago</div>
+      </div>
+
+      <div class="intel-item">
+        <div class="intel-icon">✅</div>
+        <div class="intel-content">
+          <div class="intel-title">You moved from #5 to #2 in local rankings</div>
+          <div class="intel-desc">ISH score improvement + booking link addition drove significant visibility gain over past 12 months.</div>
+        </div>
+        <div class="intel-time">This month</div>
+      </div>
+
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="card blue">
+      <div class="card-title">🔔 Recent Alerts</div>
+
+      <div class="notif-item">
+        <div class="notif-dot notif-red"></div>
+        <div class="notif-text"><strong>La Terraza running Facebook ads</strong> targeting your top intent vacuum. Romantic dinner San Antonio.</div>
+        <div class="notif-time">2hrs ago</div>
+      </div>
+
+      <div class="notif-item">
+        <div class="notif-dot notif-green"></div>
+        <div class="notif-text"><strong>Your ISH Score hit 78</strong> — personal best. You are now ranked #2 in your area.</div>
+        <div class="notif-time">3 days ago</div>
+      </div>
+
+      <div class="notif-item">
+        <div class="notif-dot notif-gold"></div>
+        <div class="notif-text"><strong>New search opportunity:</strong> "seafood sunset San Antonio" trending +67%. No competitor owns this.</div>
+        <div class="notif-time">2 days ago</div>
+      </div>
+
+      <div class="notif-item">
+        <div class="notif-dot notif-blue"></div>
+        <div class="notif-text"><strong>Monthly ISH report ready.</strong> 9 issues fixed this year. €31,200 revenue recovered.</div>
+        <div class="notif-time">1 week ago</div>
+      </div>
+
+      <div class="notif-item">
+        <div class="notif-dot notif-green"></div>
+        <div class="notif-text"><strong>Review milestone:</strong> 847 Google reviews. 4.6 average. Response rate now 94%.</div>
+        <div class="notif-time">2 weeks ago</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="bottom-spacer"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-item active">
+    <div class="bottom-nav-icon">📊</div>
+    <div class="bottom-nav-label">Dashboard</div>
+  </div>
+  <div class="bottom-nav-item">
+    <div class="bottom-nav-icon">🔭</div>
+    <div class="bottom-nav-label">Spy</div>
+  </div>
+  <div class="bottom-nav-item">
+    <div class="bottom-nav-icon">⚡</div>
+    <div class="bottom-nav-label">Quick Wins</div>
+  </div>
+  <div class="bottom-nav-item">
+    <div class="bottom-nav-icon">🔔</div>
+    <div class="bottom-nav-label">Alerts</div>
+  </div>
+  <div class="bottom-nav-item">
+    <div class="bottom-nav-icon">📈</div>
+    <div class="bottom-nav-label">Reports</div>
+  </div>
+</div>
+
+</body>
+</html>
